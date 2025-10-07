@@ -1,65 +1,76 @@
 "use client";
 
-import type { ColumnDef } from "@tanstack/react-table";
 import { SquarePen } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { DataTable } from "@/components/data-table";
+
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { Word } from "@/lib/schema/words";
+
 import { DeleteWordButton } from "./delete-word-button";
 
-// const deleteWordAction = async (wordId: string) => {
-//   "use server";
-//   await deleteWord(wordId);
-// };
-
-const columns: ColumnDef<Word>[] = [
-  {
-    accessorKey: "title",
-    header: "英語",
-  },
-  {
-    accessorKey: "description",
-    header: "日本語",
-  },
-  {
-    accessorKey: "author",
-    header: "作成者",
-  },
-  {
-    accessorKey: "imageUrl",
-    header: "画像",
-    cell: ({ row }) => {
-      const imageUrl = row.original.imageUrl;
-      return imageUrl ? (
-        <Image
-          src={imageUrl.url}
-          alt={row.original.title}
-          width={50}
-          height={50}
-          className="rounded-md"
-        />
-      ) : null;
-    },
-  },
-  {
-    id: "button-group",
-    cell: ({ row }) => (
-      <div className="flex gap-2">
-        <Button asChild size="icon" variant="outline">
-          <Link href={`/${row.original.id}`}>
-            <SquarePen />
-          </Link>
-        </Button>
-        <DeleteWordButton wordId={row.original.id} />
-      </div>
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-];
-
 export function WordsTable({ data }: { data: Word[] }) {
-  return <DataTable columns={columns} data={data} />;
+  const hasData = data.length > 0;
+
+  return (
+    <div className="overflow-hidden rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>英語</TableHead>
+            <TableHead>日本語</TableHead>
+            <TableHead>作成者</TableHead>
+            <TableHead>画像</TableHead>
+            <TableHead />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {hasData ? (
+            data.map((word) => (
+              <TableRow key={word.id}>
+                <TableCell>{word.title}</TableCell>
+                <TableCell>{word.description}</TableCell>
+                <TableCell>{word.author}</TableCell>
+                <TableCell>
+                  {word.imageUrl && (
+                    <Image
+                      src={word.imageUrl.url}
+                      alt={word.title}
+                      width={56}
+                      height={56}
+                      className="size-14 rounded-md object-cover"
+                    />
+                  )}
+                </TableCell>
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Button asChild size="icon" variant="outline">
+                      <Link href={`/${word.id}`}>
+                        <SquarePen />
+                      </Link>
+                    </Button>
+                    <DeleteWordButton wordId={word.id} />
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={5} className="py-10 text-center text-sm">
+                単語が見つかりませんでした。
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
 }
