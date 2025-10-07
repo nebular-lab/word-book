@@ -1,0 +1,41 @@
+{
+  "apiFields": [
+    {
+      "fieldId": "title",
+      "name": "英語",
+      "kind": "text",
+      "required": true,
+      "patternMatchValidation": {
+        "regexp": { "pattern": "[\\w-\\s]+", "flags": null }
+      },
+      "isUnique": false
+    },
+    {
+      "fieldId": "description",
+      "name": "日本語",
+      "kind": "text",
+      "required": true,
+      "isUnique": false
+    },
+    {
+      "fieldId": "author",
+      "name": "作成者",
+      "kind": "text",
+      "required": true,
+      "isUnique": false
+    },
+    {
+      "fieldId": "imageUrl",
+      "name": "画像",
+      "kind": "media",
+      "required": false
+    },
+    {
+      "fieldId": "referenceUrl",
+      "name": "参照URL",
+      "kind": "text",
+      "required": false
+    }
+  ],
+  "customFields": []
+}
