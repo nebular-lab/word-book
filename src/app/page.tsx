@@ -9,12 +9,12 @@ import type { Word } from "@/lib/schema/words";
 async function getWords(
   searchParams: Record<string, string | string[] | undefined>,
 ): Promise<Word[]> {
-  const contents = await microcmsClient.getAllContents<Word>({
+  const result = await microcmsClient.getList<Word>({
     endpoint: "words",
-    queries: searchParams,
+    queries: { ...searchParams, limit: 25 },
   });
 
-  return contents;
+  return result.contents;
 }
 
 export default async function Home({ searchParams }: PageProps<"/">) {
