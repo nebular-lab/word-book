@@ -150,12 +150,11 @@ export type PaginationPage =
 export function buildPaginationPages(
   current: ParsedQueryParams,
   totalCount: number,
-  pageSize = PAGE_SIZE,
 ) {
-  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const currentPage = Math.min(
     totalPages,
-    Math.max(1, Math.floor(current.offset / pageSize) + 1),
+    Math.max(1, Math.floor(current.offset / PAGE_SIZE) + 1),
   );
 
   const candidates = [
@@ -189,7 +188,7 @@ export function buildPaginationPages(
       params.set("orders", current.orders);
     }
 
-    const offset = (page - 1) * pageSize;
+    const offset = (page - 1) * PAGE_SIZE;
     if (offset > 0) {
       params.set("offset", String(offset));
     }
