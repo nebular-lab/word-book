@@ -1,19 +1,19 @@
 import Form from "next/form";
-
+import type { ParsedQueryParams } from "@/components/data-table/query-param";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Input } from "@/components/ui/input";
-
 import { SearchButton } from "./search-button";
 
 type SearchFormProps = {
-  defaultValue?: string;
-  order?: string;
+  query: ParsedQueryParams;
 };
 
-export function SearchForm({ defaultValue, order }: SearchFormProps) {
+export function SearchForm({ query }: SearchFormProps) {
   return (
     <Form action="/" className="flex gap-2">
-      {order ? <input type="hidden" name="orders" value={order} /> : null}
+      {query.orders ? (
+        <input type="hidden" name="orders" value={query.orders} />
+      ) : null}
       <ButtonGroup>
         <Input
           type="text"
@@ -21,7 +21,7 @@ export function SearchForm({ defaultValue, order }: SearchFormProps) {
           placeholder="Search..."
           className="w-full"
           autoComplete="off"
-          defaultValue={defaultValue}
+          defaultValue={query.q ?? ""}
         />
         <SearchButton />
       </ButtonGroup>
