@@ -10,7 +10,9 @@ import { PaginationController } from "@/components/data-table/pagination-control
 import {
   buildPaginationPages,
   buildSortParams,
-  getNextSortDirection,
+} from "@/components/data-table/query-builders";
+import {
+  nextSortDirection,
   type ParsedQueryParams,
 } from "@/components/data-table/query-param";
 import { Button } from "@/components/ui/button";
@@ -32,7 +34,7 @@ function SortableHeader({
   label: string;
   query: ParsedQueryParams;
 }) {
-  const nextDirection = getNextSortDirection(query, field);
+  const nextDirection = nextSortDirection(query, field);
   const params = buildSortParams(query, field, nextDirection);
   const queryObject = Object.fromEntries(params.entries());
 

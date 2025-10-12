@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 
-import type { PaginationPage } from "@/components/data-table/query-param";
 import { Button } from "@/components/ui/button";
+import type { PaginationPage } from "./query-builders";
 
 type PaginationControllerProps = {
   pages: PaginationPage[];
@@ -46,3 +46,4 @@ export function PaginationController({ pages }: PaginationControllerProps) {
     </div>
   );
 }
+

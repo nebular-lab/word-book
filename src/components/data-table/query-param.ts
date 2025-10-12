@@ -93,3 +93,18 @@ export function validateQuery(
   };
 }
 
+export function nextSortDirection(current: ParsedQueryParams, field: string) {
+  if (!current.orders) {
+    return "asc";
+  }
+
+  if (current.orders === field) {
+    return "desc";
+  }
+
+  if (current.orders === `-${field}`) {
+    return "asc";
+  }
+
+  return "asc";
+}

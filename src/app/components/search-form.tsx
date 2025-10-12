@@ -1,24 +1,32 @@
-import Form from "next/form";
+"use client";
 
-import type { ParsedQueryParams } from "@/components/data-table/query-param";
+import { useDebounceEffect } from "ahooks";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { buildSearchParams } from "@/components/data-table/query-builders";
+import type { ParsedQueryParams } from "@/components/data-table/query-param";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Input } from "@/components/ui/input";
-
-import { SearchButton } from "./search-button";
 
 type SearchFormProps = {
   query: ParsedQueryParams;
 };
 
 export function SearchForm({ query }: SearchFormProps) {
-  const params = buildSearchParams(query, query.q ?? "");
+  const router = useRouter();
+  const [value, setValue] = useState(query.q ?? "");
+
+  useDebounceEffect(
+    () => {
+      const searchParams = buildSearchParams(query, value).toString();
+      router.push(searchParams ? `/?${searchParams}` : "/", { scroll: false });
+    },
+    [router, value],
+    { wait: 300 },
+  );
 
   return (
-    <Form action="/" className="flex gap-2">
-      {params.get("orders") ? (
-        <input type="hidden" name="orders" value={params.get("orders") ?? ""} />
-      ) : null}
+    <div className="flex gap-2">
       <ButtonGroup>
         <Input
           type="text"
@@ -26,10 +34,10 @@ export function SearchForm({ query }: SearchFormProps) {
           placeholder="Search..."
           className="w-full"
           autoComplete="off"
-          defaultValue={query.q ?? ""}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
         />
-        <SearchButton />
       </ButtonGroup>
-    </Form>
+    </div>
   );
 }
