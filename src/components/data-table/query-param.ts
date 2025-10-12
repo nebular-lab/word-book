@@ -8,13 +8,15 @@ export type ParsedQueryParams = {
   offset: number;
 };
 
-type RawQueryValue = string | string[] | undefined;
+const queryParamSchema = z.union([z.string(), z.array(z.string())]).optional();
+
+type RawQueryValue = z.infer<typeof queryParamSchema>;
 
 const rawQuerySchema = z
   .object({
-    q: z.union([z.string(), z.array(z.string())]).optional(),
-    orders: z.union([z.string(), z.array(z.string())]).optional(),
-    offset: z.union([z.string(), z.array(z.string())]).optional(),
+    q: queryParamSchema,
+    orders: queryParamSchema,
+    offset: queryParamSchema,
   })
   .strip();
 
@@ -22,8 +24,7 @@ function firstValue(value: RawQueryValue) {
   if (Array.isArray(value)) {
     return value[0];
   }
-
-  return value ?? undefined;
+  return value;
 }
 
 function parseOrderValue<TField extends string>(

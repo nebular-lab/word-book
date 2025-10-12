@@ -4,7 +4,6 @@ import { SearchForm } from "@/app/components/search-form";
 import { WordsTable } from "@/app/components/words-table";
 import { validateQuery } from "@/components/data-table/query-param";
 import { Button } from "@/components/ui/button";
-import { WORD_ORDER_FIELDS } from "@/constants/words";
 import { microcmsClient } from "@/lib/microcms";
 import { getVisibleRange, PAGE_SIZE } from "@/lib/pagination";
 import type { Word } from "@/lib/schema/words";
@@ -36,6 +35,8 @@ async function getWords({
     queries,
   });
 }
+
+const WORD_ORDER_FIELDS = ["title", "description", "author"];
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const resolvedSearchParams = await searchParams;
