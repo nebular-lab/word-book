@@ -113,9 +113,9 @@ export function buildSearchParams(
   return params;
 }
 
-export function buildSortParams<TField extends string>(
+export function buildSortParams(
   current: ParsedQueryParams,
-  field: TField,
+  field: string,
   direction: "asc" | "desc",
 ) {
   const params = new URLSearchParams();
