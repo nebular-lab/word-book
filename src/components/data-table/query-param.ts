@@ -27,9 +27,9 @@ function firstValue(value: RawQueryValue) {
   return value;
 }
 
-function parseOrderValue<TField extends string>(
+function parseOrderValue(
   raw: string | undefined,
-  allowed: readonly TField[],
+  allowed: string[],
 ): string | undefined {
   if (!raw) {
     return undefined;
