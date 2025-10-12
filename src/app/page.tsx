@@ -9,7 +9,6 @@ import { microcmsClient } from "@/lib/microcms";
 import {
   getCurrentPage,
   getVisibleRange,
-  type OrderValue,
   offsetSchema,
   orderSchema,
   PAGE_SIZE,
@@ -25,7 +24,7 @@ async function getWords({
 }: {
   searchQuery?: string;
   offset: number;
-  order?: OrderValue;
+  order?: string;
 }) {
   const queries: Record<string, string | number> = {
     limit: PAGE_SIZE,
@@ -112,7 +111,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </Button>
         </div>
       </div>
-      <WordsTable data={contents} currentOrder={order} />
+      <WordsTable data={contents} />
       <div className="flex flex-col items-center gap-2">
         <PaginationControls
           currentPage={currentPage}

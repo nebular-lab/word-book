@@ -2,11 +2,6 @@ import { z } from "zod";
 
 export const PAGE_SIZE = 25;
 
-export const ORDERABLE_FIELDS = ["title", "description", "author"] as const;
-
-export type OrderField = (typeof ORDERABLE_FIELDS)[number];
-export type OrderValue = OrderField | `-${OrderField}`;
-
 export const searchParamValueSchema = z
   .union([z.string(), z.array(z.string())])
   .optional()
@@ -25,22 +20,9 @@ export const offsetSchema = searchParamValueSchema
   )
   .transform((value) => value ?? 0);
 
-export const orderSchema = searchParamValueSchema
-  .transform((value) => value?.trim())
-  .refine(
-    (value): value is OrderValue | undefined => {
-      if (!value) {
-        return true;
-      }
-
-      const field = value.startsWith("-") ? value.slice(1) : value;
-      return ORDERABLE_FIELDS.includes(field as OrderField);
-    },
-    {
-      message: "Invalid order field",
-    },
-  )
-  .transform((value) => value as OrderValue | undefined);
+export const orderSchema = searchParamValueSchema.transform((value) =>
+  value?.trim(),
+);
 
 export const paginationSearchParamsSchema = z.object({
   q: searchParamValueSchema.transform((value) => {
@@ -70,13 +52,13 @@ export function getVisibleRange({
   return { firstItemIndex, lastItemIndex };
 }
 
-export function getOrderState(order?: OrderValue) {
+export function getOrderState(order?: string) {
   if (!order) {
-    return { field: undefined, direction: undefined } as const;
+    return { field: undefined, direction: undefined };
   }
 
   const isDescending = order.startsWith("-");
-  const field = (isDescending ? order.slice(1) : order) as OrderField;
+  const field = isDescending ? order.slice(1) : order;
 
   return {
     field,
@@ -85,11 +67,11 @@ export function getOrderState(order?: OrderValue) {
 }
 
 export function getNextOrder(
-  currentOrder: OrderValue | undefined,
-  field: OrderField,
-): OrderValue {
+  currentOrder: string | undefined,
+  field: string,
+): string {
   if (currentOrder === field) {
-    return `-${field}` as OrderValue;
+    return `-${field}`;
   }
 
   if (currentOrder === `-${field}`) {

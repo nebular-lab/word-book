@@ -7,7 +7,8 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronDown } from "lucide-react";
-import Link, { type LinkProps } from "next/link";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getNextOrder } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 
 export type { ColumnDef } from "@tanstack/react-table";
@@ -185,21 +187,42 @@ export function PaginationControls({
   );
 }
 
-export type SortableColumnHeaderProps<T> = {
-  label: ReactNode;
-  href: LinkProps<T>["href"];
-  isActive?: boolean;
-  direction: "asc" | "desc";
+export type SortableColumnHeaderProps<TField extends string = string> = {
+  field: TField;
+  children: ReactNode;
+  orderParamKey?: string;
+  offsetParamKey?: string;
   className?: string;
 };
 
-export function SortableColumnHeader<T>({
-  label,
-  href,
-  isActive = false,
-  direction,
+export function SortableColumnHeader<TField extends string = string>({
+  field,
+  children,
+  orderParamKey = "orders",
+  offsetParamKey = "offset",
   className,
-}: SortableColumnHeaderProps<T>) {
+}: SortableColumnHeaderProps<TField>) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const currentOrder = searchParams.get(orderParamKey) ?? undefined;
+
+  const isDescending = currentOrder === `-${field}`;
+  const isAscending = currentOrder === field;
+  const isActive = isDescending || isAscending;
+  const direction = isDescending ? "desc" : "asc";
+
+  const params = new URLSearchParams(searchParams.toString());
+  if (offsetParamKey) {
+    params.delete(offsetParamKey);
+  }
+  params.set(orderParamKey, getNextOrder(currentOrder, field));
+
+  const href = {
+    pathname,
+    query: Object.fromEntries(params.entries()),
+  } as const;
+
   const rotationClass =
     isActive && direction === "desc" ? "rotate-180" : "rotate-0";
   const borderClass = isActive ? "border-foreground" : "border-border/60";
@@ -212,7 +235,7 @@ export function SortableColumnHeader<T>({
         className,
       )}
     >
-      <span>{label}</span>
+      <span>{children}</span>
       <span
         className={cn(
           "inline-flex size-6 items-center justify-center rounded-full border transition-colors",
