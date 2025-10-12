@@ -1,24 +1,17 @@
 "use client";
 
-import { CircleChevronDown, SquarePen } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  type ReadonlyURLSearchParams,
-  usePathname,
-  useSearchParams,
-} from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  type ColumnDef,
+  DataTable,
+  SortableColumnHeader,
+} from "@/components/data-table";
+import { Button } from "@/components/ui/button";
 import {
   getNextOrder,
   getOrderState,
@@ -35,61 +28,6 @@ const ORDERABLE_COLUMN_LABELS: Record<OrderField, string> = {
   author: "作成者",
 };
 
-type ColumnDef = {
-  id: string;
-  header: ReactNode;
-  cell: (word: Word) => ReactNode;
-};
-
-type SortableHeaderProps = {
-  field: OrderField;
-  label: string;
-  pathname: string;
-  searchParams: ReadonlyURLSearchParams;
-  currentOrder?: OrderValue;
-  activeField?: OrderField;
-  direction: "asc" | "desc";
-};
-
-function SortableHeader({
-  field,
-  label,
-  pathname,
-  searchParams,
-  currentOrder,
-  activeField,
-  direction,
-}: SortableHeaderProps) {
-  const params = new URLSearchParams(searchParams.toString());
-  const nextOrder = getNextOrder(currentOrder, field);
-  params.delete("offset");
-  params.set("orders", nextOrder);
-  const query = Object.fromEntries(params.entries());
-  const href = {
-    pathname,
-    query,
-  } as const;
-
-  const isActive = activeField === field;
-  const rotationClass =
-    isActive && direction === "desc" ? "rotate-180" : "rotate-0";
-  const border = isActive ? "text" : "text-border";
-
-  return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-1 text-left font-medium"
-      prefetch={false}
-    >
-      {label}
-      <CircleChevronDown
-        className={`size-6 transition-transform  ${rotationClass} ${border}`}
-        aria-hidden
-      />
-    </Link>
-  );
-}
-
 export function WordsTable({
   data,
   currentOrder,
@@ -103,89 +41,108 @@ export function WordsTable({
     getOrderState(currentOrder);
   const direction = rawDirection ?? "asc";
 
-  const hasData = data.length > 0;
+  const searchParamsString = searchParams.toString();
 
-  const buildOrderableColumn = (field: OrderField): ColumnDef => ({
-    id: field,
-    header: (
-      <SortableHeader
-        field={field}
-        label={ORDERABLE_COLUMN_LABELS[field]}
-        pathname={pathname}
-        searchParams={searchParams}
-        currentOrder={currentOrder}
-        activeField={activeField}
-        direction={direction}
-      />
-    ),
-    cell: (word) => word[field],
-  });
+  const createSortHref = useCallback(
+    (field: OrderField) => {
+      const params = new URLSearchParams(searchParamsString);
+      const nextOrder = getNextOrder(currentOrder, field);
+      params.delete("offset");
+      params.set("orders", nextOrder);
+      const query = Object.fromEntries(params.entries());
 
-  const columnDefs: ColumnDef[] = [
-    buildOrderableColumn("title"),
-    buildOrderableColumn("description"),
-    buildOrderableColumn("author"),
-    {
-      id: "image",
-      header: "画像",
-      cell: (word) =>
-        word.imageUrl ? (
-          <Image
-            src={word.imageUrl.url}
-            alt={word.title}
-            width={56}
-            height={56}
-            className="size-14 rounded-md object-cover"
+      return {
+        pathname,
+        query,
+      } as const;
+    },
+    [currentOrder, pathname, searchParamsString],
+  );
+
+  const columns = useMemo<ColumnDef<Word, unknown>[]>(
+    () => [
+      {
+        accessorKey: "title",
+        header: () => (
+          <SortableColumnHeader
+            label={ORDERABLE_COLUMN_LABELS.title}
+            href={createSortHref("title")}
+            isActive={activeField === "title"}
+            direction={direction}
           />
-        ) : null,
-    },
-    {
-      id: "actions",
-      header: null,
-      cell: (word) => (
-        <div className="flex gap-2">
-          <Button asChild size="icon" variant="outline">
-            <Link href={`/${word.id}`}>
-              <SquarePen />
-            </Link>
-          </Button>
-          <DeleteWordButton wordId={word.id} />
-        </div>
-      ),
-    },
-  ];
+        ),
+        cell: ({ row }) => row.original.title,
+        enableSorting: false,
+      },
+      {
+        accessorKey: "description",
+        header: () => (
+          <SortableColumnHeader
+            label={ORDERABLE_COLUMN_LABELS.description}
+            href={createSortHref("description")}
+            isActive={activeField === "description"}
+            direction={direction}
+          />
+        ),
+        cell: ({ row }) => row.original.description,
+        enableSorting: false,
+      },
+      {
+        accessorKey: "author",
+        header: () => (
+          <SortableColumnHeader
+            label={ORDERABLE_COLUMN_LABELS.author}
+            href={createSortHref("author")}
+            isActive={activeField === "author"}
+            direction={direction}
+          />
+        ),
+        cell: ({ row }) => row.original.author,
+        enableSorting: false,
+      },
+      {
+        id: "image",
+        header: () => "画像",
+        cell: ({ row }) => {
+          const { imageUrl, title } = row.original;
+
+          return imageUrl ? (
+            <Image
+              src={imageUrl.url}
+              alt={title}
+              width={56}
+              height={56}
+              className="size-14 rounded-md object-cover"
+            />
+          ) : null;
+        },
+        enableSorting: false,
+      },
+      {
+        id: "actions",
+        header: () => null,
+        cell: ({ row }) => (
+          <div className="flex gap-2">
+            <Button asChild size="icon" variant="outline">
+              <Link href={`/${row.original.id}`}>
+                <SquarePen />
+              </Link>
+            </Button>
+            <DeleteWordButton wordId={row.original.id} />
+          </div>
+        ),
+        enableSorting: false,
+      },
+    ],
+    [activeField, createSortHref, direction],
+  );
 
   return (
-    <div className="overflow-hidden rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {columnDefs.map(({ id, header }) => (
-              <TableHead key={id}>{header}</TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {hasData ? (
-            data.map((word) => (
-              <TableRow key={word.id}>
-                {columnDefs.map(({ id, cell }) => (
-                  <TableCell key={id}>{cell(word)}</TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell
-                colSpan={columnDefs.length}
-                className="py-10 text-center text-sm"
-              >
-                単語が見つかりませんでした。
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      columns={columns}
+      data={data}
+      getRowId={(word) => word.id}
+      emptyState="単語が見つかりませんでした。"
+    />
   );
 }

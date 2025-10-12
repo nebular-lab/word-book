@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { PaginationControls } from "@/app/components/pagination-controls";
 import { SearchForm } from "@/app/components/search-form";
 import { WordsTable } from "@/app/components/words-table";
+import { PaginationControls } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { microcmsClient } from "@/lib/microcms";
 import {
