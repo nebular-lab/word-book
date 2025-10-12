@@ -207,9 +207,9 @@ export function buildPaginationPages(
   return { pages, totalPages };
 }
 
-export function getNextSortDirection<TField extends string>(
+export function getNextSortDirection(
   current: ParsedQueryParams,
-  field: TField,
+  field: string,
 ) {
   if (!current.orders) {
     return "asc";
