@@ -52,17 +52,17 @@ export async function updateWord(_: unknown, formData: FormData) {
       contentId: result.data.id,
       content: result.data,
     });
-  } catch {
+  } catch (error) {
+    console.error(error);
     return report(submission, {
       error: {
-        formErrors: ["Failed to update word. Please try again."],
+        formErrors: ["予期せぬ理由で更新に失敗しました。"],
       },
     });
   }
 
   revalidatePath("/");
   revalidatePath(`/${result.data.id}`);
-  redirect(`/${result.data.id}`);
 }
 
 export const deleteWord = async (wordId: string) => {
