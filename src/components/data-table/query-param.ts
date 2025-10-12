@@ -10,8 +10,6 @@ export type ParsedQueryParams = {
 
 const queryParamSchema = z.union([z.string(), z.array(z.string())]).optional();
 
-type RawQueryValue = z.infer<typeof queryParamSchema>;
-
 const rawQuerySchema = z
   .object({
     q: queryParamSchema,
@@ -20,17 +18,17 @@ const rawQuerySchema = z
   })
   .strip();
 
+type RawQueryValue = z.infer<typeof queryParamSchema>;
+
 function firstValue(value: RawQueryValue) {
   if (Array.isArray(value)) {
     return value[0];
   }
+
   return value;
 }
 
-function parseOrderValue(
-  raw: string | undefined,
-  allowed: string[],
-): string | undefined {
+function parseOrderValue(raw: string | undefined, allowed: string[]) {
   if (!raw) {
     return undefined;
   }
@@ -43,7 +41,7 @@ function parseOrderValue(
   const descending = trimmed.startsWith("-");
   const candidate = descending ? trimmed.slice(1) : trimmed;
 
-  if (!allowed.some((field) => field === candidate)) {
+  if (!allowed.includes(candidate)) {
     return undefined;
   }
 
@@ -75,7 +73,7 @@ export function validateQuery(
     }
 
     const trimmed = offsetRaw.trim();
-    if (!/^\d+$/.test(trimmed)) {
+    if (!/^[0-9]+$/.test(trimmed)) {
       return 0;
     }
 
@@ -95,133 +93,3 @@ export function validateQuery(
   };
 }
 
-export function buildSearchParams(
-  current: ParsedQueryParams,
-  nextQuery: string,
-) {
-  const params = new URLSearchParams();
-  const trimmed = nextQuery.trim();
-
-  if (trimmed) {
-    params.set("q", trimmed);
-  }
-
-  if (current.orders) {
-    params.set("orders", current.orders);
-  }
-
-  return params;
-}
-
-export function buildSortParams(
-  current: ParsedQueryParams,
-  field: string,
-  direction: "asc" | "desc",
-) {
-  const params = new URLSearchParams();
-
-  if (current.q) {
-    params.set("q", current.q);
-  }
-
-  const sortValue = direction === "desc" ? `-${field}` : field;
-  params.set("orders", sortValue);
-
-  if (current.offset > 0) {
-    params.set("offset", String(current.offset));
-  }
-
-  return params;
-}
-
-export type PaginationPage =
-  | {
-      kind: "page";
-      page: number;
-      label: string;
-      params: URLSearchParams;
-      isCurrent: boolean;
-    }
-  | {
-      kind: "ellipsis";
-      key: string;
-    };
-
-export function buildPaginationPages(
-  current: ParsedQueryParams,
-  totalCount: number,
-) {
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const currentPage = Math.min(
-    totalPages,
-    Math.max(1, Math.floor(current.offset / PAGE_SIZE) + 1),
-  );
-
-  const candidates = [
-    1,
-    currentPage - 1,
-    currentPage,
-    currentPage + 1,
-    totalPages,
-  ].filter((page) => page >= 1 && page <= totalPages);
-
-  const uniquePages = Array.from(new Set(candidates)).sort((a, b) => a - b);
-
-  const pages: PaginationPage[] = [];
-  let previousPage: number | undefined;
-
-  uniquePages.forEach((page) => {
-    if (previousPage !== undefined && page - previousPage > 1) {
-      pages.push({
-        kind: "ellipsis",
-        key: `ellipsis-${previousPage}-${page}`,
-      });
-    }
-
-    const params = new URLSearchParams();
-
-    if (current.q) {
-      params.set("q", current.q);
-    }
-
-    if (current.orders) {
-      params.set("orders", current.orders);
-    }
-
-    const offset = (page - 1) * PAGE_SIZE;
-    if (offset > 0) {
-      params.set("offset", String(offset));
-    }
-
-    pages.push({
-      kind: "page",
-      page,
-      label: String(page),
-      params,
-      isCurrent: page === currentPage,
-    });
-
-    previousPage = page;
-  });
-
-  return { pages, totalPages };
-}
-
-export function getNextSortDirection(
-  current: ParsedQueryParams,
-  field: string,
-) {
-  if (!current.orders) {
-    return "asc";
-  }
-
-  if (current.orders === field) {
-    return "desc";
-  }
-
-  if (current.orders === `-${field}`) {
-    return "asc";
-  }
-
-  return "asc";
-}
