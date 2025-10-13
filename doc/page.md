@@ -49,22 +49,21 @@ curl "https://9gpsl13tqx.microcms.io/api/v1/words" \
     - TanStack Table でセル描画・列レイアウトのみを担う。ソート・フィルタ・ページネーションなどの状態管理機能は使用しない。
     - カラム定義には `meta.sortable?: OrderField` を設定できるようにし、ヘッダー側はこのメタ情報を読むだけとし、URL 生成などのビジネスロジックは持たない。
   - pagination-controller.tsx (表示のみ)
-    - ページ番号や省略記号 (`ellipsis`) の描画に専念し、リンク先は呼び出し側から渡された情報を使う。
+    - ページ番号や省略記号 (`ellipsis`) の描画に専念し、クリック時に `nuqs` で `offset` を更新する。
   - query-param.ts
-    - `validateQuery(rawParams, allowedOrderFields)` を提供し、Zod で検証して結果とエラー情報を返す。修正は自動で行わず、呼び出し側が判断する。
+    - `nuqs` のパーサーで `q`, `orders`, `offset` を検証し、クライアント側でも同じ定義を再利用する。
       - `q` は空文字を `undefined` として扱う。
       - `orders` は `allowedOrderFields` で渡されたフィールド名のみ有効。
       - `offset` は 25 の倍数（非負整数）のみ許容。
-    - `buildSearchParams(current, nextQuery)` / `buildSortParams(current, field, direction)` / `buildPaginationPages(current, totalCount)` など、純粋関数でクエリ文字列（`URLSearchParams`）やページ配列を生成する。
-      - ページ配列は `{ kind: "page" | "ellipsis"; label: string; params?: URLSearchParams }` の discriminated union とし、`"skip"` のような生文字列は返さない。
-      - `offset=0` は自動的にクエリから除外して返す。
-- src/app/page.tsx
-  - `validateQuery` の結果を受け取り、必要に応じて `buildPaginationQueryString` などで補正したうえでデータ取得を行う。
-  - テーブル・検索フォーム・ページネーションに渡すクエリ状態はここで一元管理する。
+    - `buildPaginationPages(offset, totalCount)` でページ配列を生成する。
+      - ページ配列は `{ kind: "page" | "ellipsis"; label: string; offset: number; isCurrent: boolean }` の discriminated union とし、`"skip"` のような生文字列は返さない。
+  - src/app/page.tsx
+  - `parseQueryParams` の結果を受け取り、必要に応じて補正したうえでデータ取得を行う。
+  - クライアント側の検索・ソート・ページネーションは `nuqs` のフックで URL と同期する。
 - src/app/components/word-table.tsx
   - カラム定義で `meta.sortable` を設定し、`data-table/index.tsx` に渡す。
   - ページネーションコントローラには `buildPaginationPages` の結果を渡し、描画だけを行わせる。
-  - 検索・ソートのトリガーは `query-param.ts` のヘルパーで生成した `URLSearchParams` をリンクに適用する。
+  - 検索・ソートのトリガーは `nuqs` のフックで URL を書き換える。
 
 ### 作成ページ `/create`
 

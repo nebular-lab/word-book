@@ -7,9 +7,7 @@ import { useNavigationHistoryStore } from "@/stores/navigation-history";
 
 export function BackToHomeButton() {
   const router = useRouter();
-  const previousPath = useNavigationHistoryStore(
-    (state) => state.previousPath,
-  );
+  const previousPath = useNavigationHistoryStore((state) => state.previousPath);
 
   const handleClick = () => {
     if (previousPath) {

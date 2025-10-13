@@ -38,6 +38,7 @@ export function PaginationController({ pages }: PaginationControllerProps) {
             <Link
               href={{
                 pathname: "/",
+                // TODO エラーの解除
                 query: entry.params,
               }}
               prefetch={false}

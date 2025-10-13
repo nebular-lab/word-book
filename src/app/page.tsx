@@ -6,10 +6,9 @@ import { buildPaginationPages } from "@/components/data-table/query-builders";
 import { parseQueryParams } from "@/components/data-table/query-param";
 import { H1 } from "@/components/typography/h1";
 import { getVisibleRange } from "@/lib/pagination";
+import { WORD_ORDER_FIELDS } from "@/lib/word-order-fields";
 import { PaginationRange } from "../components/data-table/pagination-range";
 import { AddButton } from "./components/add-button";
-
-const WORD_ORDER_FIELDS = ["title", "description", "author"];
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const resolvedSearchParams = await searchParams;
@@ -33,14 +32,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     length: contents.length,
   });
 
-  const pages = buildPaginationPages(parsedQueryParams, totalCount);
+  const pages = buildPaginationPages(parsedQueryParams.offset, totalCount);
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-12">
       <div className="flex justify-between">
         <H1>英単語帳一覧</H1>
         <div className="flex gap-4">
-          <SearchForm query={parsedQueryParams} />
+          <SearchForm />
           <AddButton />
         </div>
       </div>
@@ -51,9 +50,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           totalCount={totalCount}
         />
         <PaginationController pages={pages} />
-        <div/>
       </div>
-      <WordsTable data={contents} query={parsedQueryParams} />
+      <WordsTable data={contents} />
       <PaginationController pages={pages} />
       <PaginationRange
         firstItemIndex={firstItemIndex}

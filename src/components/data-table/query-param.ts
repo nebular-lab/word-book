@@ -1,6 +1,8 @@
-import { z } from "zod";
-
-import { PAGE_SIZE } from "@/lib/pagination";
+import {
+  createSearchParamsCache,
+  parseAsInteger,
+  parseAsString,
+} from "nuqs/server";
 
 export type ParsedQueryParams = {
   q?: string;
@@ -8,101 +10,38 @@ export type ParsedQueryParams = {
   offset?: number;
 };
 
-const queryParamSchema = z.union([z.string(), z.array(z.string())]).optional();
-
-const rawQuerySchema = z
-  .object({
-    q: queryParamSchema,
-    orders: queryParamSchema,
-    offset: queryParamSchema,
-  })
-  .strip();
-
-type RawQueryValue = z.infer<typeof queryParamSchema>;
-
-function firstValue(value: RawQueryValue) {
-  if (Array.isArray(value)) {
-    return value[0];
-  }
-
-  return value;
-}
-
-function parseOrderValue(raw: string | undefined, allowed: string[]) {
-  if (!raw) {
-    return undefined;
-  }
-
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    return undefined;
-  }
-
-  const descending = trimmed.startsWith("-");
-  const candidate = descending ? trimmed.slice(1) : trimmed;
-
-  if (!allowed.includes(candidate)) {
-    return undefined;
-  }
-
-  return descending ? `-${candidate}` : candidate;
-}
-
 export function parseQueryParams(
-  rawParams: Record<string, RawQueryValue>,
-  allowedOrderFields: string[],
+  rawParams: Record<string, string | string[] | undefined>,
+  allowedOrderFields: readonly string[],
 ): ParsedQueryParams {
-  const parsedRaw = rawQuerySchema.safeParse(rawParams);
+  const cache = createSearchParamsCache({
+    q: parseAsString,
+    orders: parseAsString,
+    offset: parseAsInteger,
+  });
 
-  if (!parsedRaw.success) {
-    return {};
-  }
-
-  const qRaw = firstValue(parsedRaw.data.q);
-  const q = qRaw ? qRaw.trim() : undefined;
-
-  const orders = parseOrderValue(
-    firstValue(parsedRaw.data.orders),
-    allowedOrderFields,
-  );
-
-  const offsetRaw = firstValue(parsedRaw.data.offset);
-  const offset = (() => {
-    if (!offsetRaw) {
-      return undefined;
-    }
-
-    const trimmed = offsetRaw.trim();
-    if (!/^[0-9]+$/.test(trimmed)) {
-      return undefined;
-    }
-
-    const value = Number(trimmed);
-
-    if (!Number.isFinite(value) || value < 0) {
-      return undefined;
-    }
-
-    return value % PAGE_SIZE === 0 ? value : undefined;
-  })();
+  const parsed = cache.parse(rawParams);
 
   return {
-    q: q && q.length > 0 ? q : undefined,
-    orders,
-    offset,
+    q: parsed.q ?? undefined,
+    orders: parsed.orders ?? undefined,
+    offset: parsed.offset ?? undefined,
   };
 }
 
-export function nextSortDirection(current: ParsedQueryParams, field: string) {
-  if (!current.orders) {
+export function nextSortDirection(
+  currentOrders: string | undefined,
+  field: string,
+) {
+  if (!currentOrders) {
     return "asc";
   }
 
-  if (current.orders === field) {
+  if (currentOrders === field) {
     return "desc";
   }
 
-  if (current.orders === `-${field}`) {
+  if (currentOrders === `-${field}`) {
     return "asc";
   }
 

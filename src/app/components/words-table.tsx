@@ -4,47 +4,47 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronDown, SquarePen } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { useMemo } from "react";
 import { DataTable } from "@/components/data-table/data-table";
-import { buildSortParams } from "@/components/data-table/query-builders";
-import {
-  nextSortDirection,
-  type ParsedQueryParams,
-} from "@/components/data-table/query-param";
+import { nextSortDirection } from "@/components/data-table/query-param";
 import { Button } from "@/components/ui/button";
 import type { Word } from "@/lib/schema/words";
 import { DeleteWordButton } from "./delete-word-button";
 
 type WordsTableProps = {
   data: Word[];
-  query: ParsedQueryParams;
 };
 
-function SortableHeader({
-  field,
-  label,
-  query,
-}: {
-  field: string;
-  label: string;
-  query: ParsedQueryParams;
-}) {
-  const nextDirection = nextSortDirection(query, field);
-  const params = buildSortParams(query, field, nextDirection);
-  const search = params.toString();
+function SortableHeader({ field, label }: { field: string; label: string }) {
+  const [q] = useQueryState("q", parseAsString);
+  const [offset] = useQueryState("offset", parseAsInteger);
+  const [currentOrders] = useQueryState("orders", parseAsString);
 
-  const currentOrder = query.orders;
+  const nextDirection = nextSortDirection(currentOrders ?? undefined, field);
+  const nextOrdersValue = nextDirection === "asc" ? field : `-${field}`;
+
   const descendingValue = `-${field}`;
-  const isActive = currentOrder === field || currentOrder === descendingValue;
+  const isActive = currentOrders === field || currentOrders === descendingValue;
   const rotationClass =
-    isActive && currentOrder === descendingValue ? "rotate-180" : "rotate-0";
+    isActive && currentOrders === descendingValue ? "rotate-180" : "rotate-0";
   const borderClass = isActive ? "border-foreground" : "border-border/60";
+
+  const searchParams = new URLSearchParams();
+  if (q) {
+    searchParams.set("q", q);
+  }
+  if (offset) {
+    searchParams.set("offset", String(offset));
+  }
+  searchParams.set("orders", nextOrdersValue);
+  const search = searchParams.toString();
 
   return (
     <Link
       href={search ? `/?${search}` : "/"}
       className="inline-flex items-center gap-1 text-left font-medium"
-      prefetch={false}
+      aria-pressed={isActive}
     >
       <span>{label}</span>
       <span
@@ -59,28 +59,22 @@ function SortableHeader({
   );
 }
 
-export function WordsTable({ data, query }: WordsTableProps) {
-  const columns = useMemo<ColumnDef<Word, unknown>[]>(
+export function WordsTable({ data }: WordsTableProps) {
+  const columns = useMemo<ColumnDef<Word>[]>(
     () => [
       {
         accessorKey: "title",
-        header: () => (
-          <SortableHeader field="title" label="英語" query={query} />
-        ),
+        header: () => <SortableHeader field="title" label="英語" />,
         meta: { sortable: true },
       },
       {
         accessorKey: "description",
-        header: () => (
-          <SortableHeader field="description" label="日本語" query={query} />
-        ),
+        header: () => <SortableHeader field="description" label="日本語" />,
         meta: { sortable: true },
       },
       {
         accessorKey: "author",
-        header: () => (
-          <SortableHeader field="author" label="作成者" query={query} />
-        ),
+        header: () => <SortableHeader field="author" label="作成者" />,
         meta: { sortable: true },
       },
       {
@@ -106,7 +100,7 @@ export function WordsTable({ data, query }: WordsTableProps) {
         cell: ({ row }) => (
           <div className="flex gap-2">
             <Button asChild size="icon" variant="outline">
-              <Link href={`/${row.original.id}`}>
+              <Link href={`/$row.original.id`}>
                 <SquarePen />
               </Link>
             </Button>
@@ -115,7 +109,7 @@ export function WordsTable({ data, query }: WordsTableProps) {
         ),
       },
     ],
-    [query],
+    [],
   );
 
   return (
