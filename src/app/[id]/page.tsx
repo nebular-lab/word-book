@@ -2,26 +2,9 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
+import { getWord } from "@/api/words";
 import { Button } from "@/components/ui/button";
-import { microcmsClient } from "@/lib/microcms";
-import type { Word } from "@/lib/schema/words";
-
 import { EditWordForm } from "./_form";
-
-async function getWord(id: string): Promise<Word | null> {
-  try {
-    const word = await microcmsClient.get<Word>({
-      endpoint: "words",
-      contentId: id,
-    });
-
-    return word;
-  } catch (error) {
-    console.error(`Failed to fetch word ${id}`, error);
-    return null;
-  }
-}
 
 export async function generateMetadata({
   params,

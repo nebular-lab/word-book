@@ -11,6 +11,20 @@ import {
   type Word,
 } from "@/lib/schema/words";
 
+export async function getWord(id: string) {
+  try {
+    const word = await microcmsClient.get<Word>({
+      endpoint: "words",
+      contentId: id,
+    });
+
+    return word;
+  } catch (error) {
+    console.error(`Failed to fetch word ${id}`, error);
+    return null;
+  }
+}
+
 export async function listWord(queries: {
   q?: string;
   offset?: number;
