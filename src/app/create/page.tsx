@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
-import { CreateWordForm } from "./_form";
+import { CreateWordForm } from "./components/form";
 
 export default function CreatePage() {
   return (
