@@ -122,6 +122,5 @@ export function buildPaginationPages(
     previousPage = page;
   });
 
-  console.dir({ pages });
   return pages;
 }
