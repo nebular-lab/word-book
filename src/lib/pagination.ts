@@ -2,11 +2,11 @@ export const PAGE_SIZE = 25;
 
 export function getVisibleRange({
   totalCount,
-  offset,
+  offset = 0,
   length,
 }: {
   totalCount: number;
-  offset: number;
+  offset?: number;
   length: number;
 }) {
   const firstItemIndex = totalCount === 0 ? 0 : offset + 1;

@@ -15,7 +15,7 @@ export function PaginationController({ pages }: PaginationControllerProps) {
   }
 
   return (
-    <div className="flex items-center justify-end gap-2">
+    <div className="flex items-center gap-2">
       {pages.map((entry) => {
         if (entry.kind === "ellipsis") {
           return (
@@ -37,13 +37,10 @@ export function PaginationController({ pages }: PaginationControllerProps) {
             variant={entry.isCurrent ? "default" : "outline"}
             aria-current={entry.isCurrent ? "page" : undefined}
           >
-            <Link href={{ pathname: "/", query }} prefetch={false}>
-              {entry.label}
-            </Link>
+            <Link href={{ pathname: "/", query }}>{entry.label}</Link>
           </Button>
         );
       })}
     </div>
   );
 }
-

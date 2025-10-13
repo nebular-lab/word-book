@@ -4,7 +4,26 @@ import { parseSubmission, report } from "@conform-to/react/future";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { microcmsClient } from "@/lib/microcms";
-import { createWordSchema, updateWordSchema } from "@/lib/schema/words";
+import { PAGE_SIZE } from "@/lib/pagination";
+import {
+  createWordSchema,
+  updateWordSchema,
+  type Word,
+} from "@/lib/schema/words";
+
+export async function listWord(queries: {
+  q?: string;
+  offset?: number;
+  orders?: string;
+}) {
+  return microcmsClient.getList<Word>({
+    endpoint: "words",
+    queries: {
+      limit: PAGE_SIZE,
+      ...queries,
+    },
+  });
+}
 
 export async function createWord(_: unknown, formData: FormData) {
   const submission = parseSubmission(formData);

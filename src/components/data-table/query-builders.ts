@@ -41,7 +41,7 @@ export function buildSortParams(
   if (current.q) {
     params.set("q", current.q);
   }
-  if (current.offset > 0) {
+  if (current.offset && current.offset > 0) {
     params.set("offset", String(current.offset));
   }
 
@@ -72,7 +72,7 @@ export function buildPaginationPages(
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const currentPage = Math.min(
     totalPages,
-    Math.max(1, Math.floor(current.offset / PAGE_SIZE) + 1),
+    Math.max(1, Math.floor(current.offset ?? 0 / PAGE_SIZE) + 1),
   );
 
   const candidates = [
@@ -122,5 +122,6 @@ export function buildPaginationPages(
     previousPage = page;
   });
 
-  return { pages, totalPages };
+  console.dir({ pages });
+  return pages;
 }

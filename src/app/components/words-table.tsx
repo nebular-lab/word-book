@@ -6,11 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { DataTable } from "@/components/data-table/data-table";
-import { PaginationController } from "@/components/data-table/pagination-controller";
-import {
-  buildPaginationPages,
-  buildSortParams,
-} from "@/components/data-table/query-builders";
+import { buildSortParams } from "@/components/data-table/query-builders";
 import {
   nextSortDirection,
   type ParsedQueryParams,
@@ -126,11 +122,6 @@ export function WordsTable({ data, query, totalCount }: WordsTableProps) {
     [query],
   );
 
-  const { pages } = useMemo(
-    () => buildPaginationPages(query, totalCount),
-    [query, totalCount],
-  );
-
   return (
     <div className="space-y-4">
       <DataTable
@@ -139,7 +130,6 @@ export function WordsTable({ data, query, totalCount }: WordsTableProps) {
         getRowId={(word) => word.id}
         emptyState="単語が見つかりませんでした。"
       />
-      <PaginationController pages={pages} />
     </div>
   );
 }

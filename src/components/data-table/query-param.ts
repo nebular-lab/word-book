@@ -5,7 +5,7 @@ import { PAGE_SIZE } from "@/lib/pagination";
 export type ParsedQueryParams = {
   q?: string;
   orders?: string;
-  offset: number;
+  offset?: number;
 };
 
 const queryParamSchema = z.union([z.string(), z.array(z.string())]).optional();
@@ -55,7 +55,7 @@ export function validateQuery(
   const parsedRaw = rawQuerySchema.safeParse(rawParams);
 
   if (!parsedRaw.success) {
-    return { offset: 0 };
+    return {};
   }
 
   const qRaw = firstValue(parsedRaw.data.q);
@@ -69,21 +69,21 @@ export function validateQuery(
   const offsetRaw = firstValue(parsedRaw.data.offset);
   const offset = (() => {
     if (!offsetRaw) {
-      return 0;
+      return undefined;
     }
 
     const trimmed = offsetRaw.trim();
     if (!/^[0-9]+$/.test(trimmed)) {
-      return 0;
+      return undefined;
     }
 
     const value = Number(trimmed);
 
     if (!Number.isFinite(value) || value < 0) {
-      return 0;
+      return undefined;
     }
 
-    return value % PAGE_SIZE === 0 ? value : 0;
+    return value % PAGE_SIZE === 0 ? value : undefined;
   })();
 
   return {
