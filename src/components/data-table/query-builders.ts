@@ -20,6 +20,10 @@ export function buildSearchParams(
   if (current.orders) {
     params.set("orders", current.orders);
   }
+  
+  if (current.offset && current.offset > 0) {
+    params.set("offset", String(current.offset));
+  }
 
   return params;
 }
