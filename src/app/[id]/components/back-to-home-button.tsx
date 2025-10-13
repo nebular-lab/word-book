@@ -3,19 +3,21 @@
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { useNavigationHistoryStore } from "@/stores/navigation-history";
 
 export function BackToHomeButton() {
   const router = useRouter();
+  const previousPath = useNavigationHistoryStore(
+    (state) => state.previousPath,
+  );
 
   const handleClick = () => {
-    console.log(window.history);
-    console.log(document.referrer)
-    // if (window.history.length > 1) {
-    //   router.back();
-    //   return;
-    // }
+    if (previousPath) {
+      router.push(previousPath);
+      return;
+    }
 
-    // router.push("/");
+    router.push("/");
   };
 
   return (
