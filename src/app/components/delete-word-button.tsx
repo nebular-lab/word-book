@@ -17,7 +17,7 @@ export const DeleteWordButton = ({ wordId }: Props) => {
   return (
     <form action={action} onSubmit={handleSubmit}>
       <Button variant="outline" size="icon" disabled={pending}>
-        {pending ? <Spinner /> : <Trash className="text-red-500" />}
+        {pending ? <Spinner /> : <Trash className="text-destructive" />}
       </Button>
     </form>
   );

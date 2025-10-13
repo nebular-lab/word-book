@@ -4,7 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronDown, SquarePen } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { parseAsString, useQueryStates } from "nuqs";
 import { useMemo } from "react";
 import { DataTable } from "@/components/data-table/data-table";
 import { nextSortDirection } from "@/components/data-table/query-param";
@@ -17,9 +17,11 @@ type WordsTableProps = {
 };
 
 function SortableHeader({ field, label }: { field: string; label: string }) {
-  const [q] = useQueryState("q", parseAsString);
-  const [offset] = useQueryState("offset", parseAsInteger);
-  const [currentOrders] = useQueryState("orders", parseAsString);
+  const [{ orders: currentOrders, q, offset }] = useQueryStates({
+    orders: parseAsString,
+    q: parseAsString,
+    offset: parseAsString,
+  });
 
   const nextDirection = nextSortDirection(currentOrders ?? undefined, field);
   const nextOrdersValue = nextDirection === "asc" ? field : `-${field}`;
