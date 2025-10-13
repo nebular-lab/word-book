@@ -1,4 +1,6 @@
 import { PAGE_SIZE } from "@/lib/pagination";
+import "server-only";
+import type { ParsedQueryParams } from "./query-param";
 
 export type PaginationPage =
   | {
@@ -7,6 +9,7 @@ export type PaginationPage =
       label: string;
       offset: number;
       isCurrent: boolean;
+      params: Record<string, string>;
     }
   | {
       kind: "ellipsis";
@@ -14,9 +17,10 @@ export type PaginationPage =
     };
 
 export function buildPaginationPages(
-  currentOffset: number | undefined,
+  parsedQueryParams: ParsedQueryParams,
   totalCount: number,
 ) {
+  const { offset: currentOffset, q, orders } = parsedQueryParams;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const currentPage = Math.min(
     totalPages,
@@ -25,9 +29,11 @@ export function buildPaginationPages(
 
   const candidates = [
     1,
+    currentPage - 2,
     currentPage - 1,
     currentPage,
     currentPage + 1,
+    currentPage + 2,
     totalPages,
   ].filter((page) => page >= 1 && page <= totalPages);
 
@@ -35,6 +41,15 @@ export function buildPaginationPages(
 
   const pages: PaginationPage[] = [];
   let previousPage: number | undefined;
+  const preservedParams: Record<string, string> = {};
+
+  if (q) {
+    preservedParams.q = q;
+  }
+
+  if (orders) {
+    preservedParams.orders = orders;
+  }
 
   uniquePages.forEach((page) => {
     if (previousPage !== undefined && page - previousPage > 1) {
@@ -46,12 +61,18 @@ export function buildPaginationPages(
 
     const offset = (page - 1) * PAGE_SIZE;
 
+    const params = { ...preservedParams };
+    if (offset > 0) {
+      params.offset = String(offset);
+    }
+
     pages.push({
       kind: "page",
       page,
       label: String(page),
       offset,
       isCurrent: page === currentPage,
+      params,
     });
 
     previousPage = page;
