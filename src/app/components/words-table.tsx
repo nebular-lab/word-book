@@ -18,7 +18,6 @@ import { DeleteWordButton } from "./delete-word-button";
 type WordsTableProps = {
   data: Word[];
   query: ParsedQueryParams;
-  totalCount: number;
 };
 
 function SortableHeader({
@@ -60,7 +59,7 @@ function SortableHeader({
   );
 }
 
-export function WordsTable({ data, query, totalCount }: WordsTableProps) {
+export function WordsTable({ data, query }: WordsTableProps) {
   const columns = useMemo<ColumnDef<Word, unknown>[]>(
     () => [
       {
@@ -68,7 +67,6 @@ export function WordsTable({ data, query, totalCount }: WordsTableProps) {
         header: () => (
           <SortableHeader field="title" label="英語" query={query} />
         ),
-        cell: ({ row }) => row.original.title,
         meta: { sortable: true },
       },
       {
@@ -76,7 +74,6 @@ export function WordsTable({ data, query, totalCount }: WordsTableProps) {
         header: () => (
           <SortableHeader field="description" label="日本語" query={query} />
         ),
-        cell: ({ row }) => row.original.description,
         meta: { sortable: true },
       },
       {
@@ -84,7 +81,6 @@ export function WordsTable({ data, query, totalCount }: WordsTableProps) {
         header: () => (
           <SortableHeader field="author" label="作成者" query={query} />
         ),
-        cell: ({ row }) => row.original.author,
         meta: { sortable: true },
       },
       {

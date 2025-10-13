@@ -3,7 +3,7 @@ import { SearchForm } from "@/app/components/search-form";
 import { WordsTable } from "@/app/components/words-table";
 import { PaginationController } from "@/components/data-table/pagination-controller";
 import { buildPaginationPages } from "@/components/data-table/query-builders";
-import { validateQuery } from "@/components/data-table/query-param";
+import { parseQueryParams } from "@/components/data-table/query-param";
 import { H1 } from "@/components/typography/h1";
 import { getVisibleRange } from "@/lib/pagination";
 import { PaginationRange } from "../components/data-table/pagination-range";
@@ -13,7 +13,8 @@ const WORD_ORDER_FIELDS = ["title", "description", "author"];
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const resolvedSearchParams = await searchParams;
-  const parsedQueryParams = validateQuery(
+
+  const parsedQueryParams = parseQueryParams(
     resolvedSearchParams,
     WORD_ORDER_FIELDS,
   );
@@ -43,11 +44,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <AddButton />
         </div>
       </div>
-      <WordsTable
-        data={contents}
-        query={parsedQueryParams}
-        totalCount={totalCount}
-      />
+      <WordsTable data={contents} query={parsedQueryParams} />
       <PaginationController pages={pages} />
       <PaginationRange
         firstItemIndex={firstItemIndex}

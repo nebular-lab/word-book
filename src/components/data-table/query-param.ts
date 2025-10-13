@@ -48,7 +48,7 @@ function parseOrderValue(raw: string | undefined, allowed: string[]) {
   return descending ? `-${candidate}` : candidate;
 }
 
-export function validateQuery(
+export function parseQueryParams(
   rawParams: Record<string, RawQueryValue>,
   allowedOrderFields: string[],
 ): ParsedQueryParams {
