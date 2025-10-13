@@ -72,7 +72,7 @@ export function buildPaginationPages(
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const currentPage = Math.min(
     totalPages,
-    Math.max(1, Math.floor(current.offset ?? 0 / PAGE_SIZE) + 1),
+    Math.max(1, Math.floor((current.offset ?? 0) / PAGE_SIZE) + 1),
   );
 
   const candidates = [

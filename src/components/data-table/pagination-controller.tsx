@@ -28,8 +28,6 @@ export function PaginationController({ pages }: PaginationControllerProps) {
           );
         }
 
-        const query = Object.fromEntries(entry.params.entries());
-
         return (
           <Button
             key={`page-${entry.page}`}
@@ -37,7 +35,15 @@ export function PaginationController({ pages }: PaginationControllerProps) {
             variant={entry.isCurrent ? "default" : "outline"}
             aria-current={entry.isCurrent ? "page" : undefined}
           >
-            <Link href={{ pathname: "/", query }}>{entry.label}</Link>
+            <Link
+              href={(() => {
+                const search = entry.params.toString();
+                return search ? `/?${search}` : "/";
+              })()}
+              prefetch={false}
+            >
+              {entry.label}
+            </Link>
           </Button>
         );
       })}

@@ -32,7 +32,7 @@ function SortableHeader({
 }) {
   const nextDirection = nextSortDirection(query, field);
   const params = buildSortParams(query, field, nextDirection);
-  const queryObject = Object.fromEntries(params.entries());
+  const search = params.toString();
 
   const currentOrder = query.orders;
   const descendingValue = `-${field}`;
@@ -43,7 +43,7 @@ function SortableHeader({
 
   return (
     <Link
-      href={{ pathname: "/", query: queryObject }}
+      href={search ? `/?${search}` : "/"}
       className="inline-flex items-center gap-1 text-left font-medium"
       prefetch={false}
     >
