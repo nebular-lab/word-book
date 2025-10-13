@@ -53,7 +53,7 @@ export type PaginationPage =
       kind: "page";
       page: number;
       label: string;
-      params: URLSearchParams;
+      params: string;
       isCurrent: boolean;
     }
   | {
@@ -111,11 +111,13 @@ export function buildPaginationPages(
       params.set("offset", String(offset));
     }
 
+    const search = params.toString();
+
     pages.push({
       kind: "page",
       page,
       label: String(page),
-      params,
+      params: search,
       isCurrent: page === currentPage,
     });
 
