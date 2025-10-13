@@ -98,15 +98,12 @@ export async function updateWord(_: unknown, formData: FormData) {
   revalidatePath(`/${result.data.id}`);
 }
 
-export const deleteWord = async (wordId: string) => {
+export const deleteWord = async (id: string) => {
   try {
     await microcmsClient.delete({
       endpoint: "words",
-      contentId: wordId,
+      contentId: id,
     });
-
-    revalidatePath("/");
-    return { status: "success" };
   } catch (error) {
     if (error instanceof Error) {
       return { status: "error", error };
@@ -114,4 +111,7 @@ export const deleteWord = async (wordId: string) => {
       return { status: "error", error: new Error("Unknown error") };
     }
   }
+  revalidatePath("/");
+  revalidatePath(`/${id}`);
+  return { status: "success" };
 };

@@ -13,9 +13,12 @@ const WORD_ORDER_FIELDS = ["title", "description", "author"];
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const resolvedSearchParams = await searchParams;
-  const parsed = validateQuery(resolvedSearchParams, WORD_ORDER_FIELDS);
+  const parsedQueryParams = validateQuery(
+    resolvedSearchParams,
+    WORD_ORDER_FIELDS,
+  );
 
-  const { q, orders, offset } = parsed;
+  const { q, orders, offset } = parsedQueryParams;
 
   const { contents, totalCount } = await listWord({
     q,
@@ -29,20 +32,22 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     length: contents.length,
   });
 
-  const pages = buildPaginationPages(parsed, totalCount);
+  const pages = buildPaginationPages(parsedQueryParams, totalCount);
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-6 px-6 py-12">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-2">
-          <H1>英単語帳一覧</H1>
-        </div>
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-12">
+      <div className="flex justify-between">
+        <H1>英単語帳一覧</H1>
         <div className="flex gap-4">
-          <SearchForm query={parsed} />
+          <SearchForm query={parsedQueryParams} />
           <AddButton />
         </div>
       </div>
-      <WordsTable data={contents} query={parsed} totalCount={totalCount} />
+      <WordsTable
+        data={contents}
+        query={parsedQueryParams}
+        totalCount={totalCount}
+      />
       <PaginationController pages={pages} />
       <PaginationRange
         firstItemIndex={firstItemIndex}
