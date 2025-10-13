@@ -28,8 +28,6 @@ export function PaginationController({ pages }: PaginationControllerProps) {
           );
         }
 
-        const href = entry.params ? `/?${entry.params}` : "/";
-
         return (
           <Button
             key={`page-${entry.page}`}
@@ -37,7 +35,13 @@ export function PaginationController({ pages }: PaginationControllerProps) {
             variant={entry.isCurrent ? "default" : "outline"}
             aria-current={entry.isCurrent ? "page" : undefined}
           >
-            <Link href={href} prefetch={false}>
+            <Link
+              href={{
+                pathname: "/",
+                query: entry.params,
+              }}
+              prefetch={false}
+            >
               {entry.label}
             </Link>
           </Button>
