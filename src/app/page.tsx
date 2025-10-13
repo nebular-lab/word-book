@@ -44,6 +44,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <AddButton />
         </div>
       </div>
+      <div className="flex items-center justify-between space-x-4">
+        <PaginationRange
+          firstItemIndex={firstItemIndex}
+          lastItemIndex={lastItemIndex}
+          totalCount={totalCount}
+        />
+        <PaginationController pages={pages} />
+        <div/>
+      </div>
       <WordsTable data={contents} query={parsedQueryParams} />
       <PaginationController pages={pages} />
       <PaginationRange
