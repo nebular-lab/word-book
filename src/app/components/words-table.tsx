@@ -100,7 +100,7 @@ export function WordsTable({ data }: WordsTableProps) {
         cell: ({ row }) => (
           <div className="flex gap-2">
             <Button asChild size="icon" variant="outline">
-              <Link href={`/$row.original.id`}>
+              <Link href={`/${row.original.id}`}>
                 <SquarePen />
               </Link>
             </Button>
