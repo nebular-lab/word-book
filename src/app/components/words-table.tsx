@@ -4,12 +4,13 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronDown, SquarePen } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { parseAsString, useQueryStates } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { useMemo } from "react";
 import { DataTable } from "@/components/data-table/data-table";
 import { nextSortDirection } from "@/components/data-table/query-param";
 import { Button } from "@/components/ui/button";
 import type { Word } from "@/lib/schema/words";
+import { cn } from "@/lib/utils";
 import { DeleteWordButton } from "./delete-word-button";
 
 type WordsTableProps = {
@@ -17,11 +18,9 @@ type WordsTableProps = {
 };
 
 function SortableHeader({ field, label }: { field: string; label: string }) {
-  const [{ orders: currentOrders, q, offset }] = useQueryStates({
-    orders: parseAsString,
-    q: parseAsString,
-    offset: parseAsString,
-  });
+  const [q] = useQueryState("q", parseAsString);
+  const [offset] = useQueryState("offset", parseAsInteger);
+  const [currentOrders] = useQueryState("orders", parseAsString);
 
   const nextDirection = nextSortDirection(currentOrders ?? undefined, field);
   const nextOrdersValue = nextDirection === "asc" ? field : `-${field}`;
@@ -30,7 +29,9 @@ function SortableHeader({ field, label }: { field: string; label: string }) {
   const isActive = currentOrders === field || currentOrders === descendingValue;
   const rotationClass =
     isActive && currentOrders === descendingValue ? "rotate-180" : "rotate-0";
-  const borderClass = isActive ? "border-foreground" : "border-border/60";
+  const indicatorClasses = isActive
+    ? "border-primary bg-primary/10 text-primary"
+    : "border-border/60 text-muted-foreground";
 
   const searchParams = new URLSearchParams();
   if (q) {
@@ -45,15 +46,26 @@ function SortableHeader({ field, label }: { field: string; label: string }) {
   return (
     <Link
       href={search ? `/?${search}` : "/"}
-      className="inline-flex items-center gap-1 text-left font-medium"
+      className={cn(
+        "group inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        isActive
+          ? "bg-primary/10 text-primary"
+          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
+      )}
       aria-pressed={isActive}
     >
       <span>{label}</span>
       <span
-        className={`inline-flex size-6 items-center justify-center rounded-full border transition-colors ${borderClass}`}
+        className={cn(
+          "flex size-6 items-center justify-center rounded-full border bg-background transition-colors group-hover:border-primary/70",
+          indicatorClasses,
+        )}
       >
         <ChevronDown
-          className={`size-3 transition-transform duration-200 ${rotationClass}`}
+          className={cn(
+            "size-3 transform-gpu transition-transform duration-300 ease-out",
+            rotationClass,
+          )}
           aria-hidden
         />
       </span>
