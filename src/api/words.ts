@@ -1,7 +1,7 @@
 "use server";
 
 import { parseSubmission, report } from "@conform-to/react/future";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
 import { microcmsClient } from "@/lib/microcms";
 import { PAGE_SIZE } from "@/lib/pagination";
@@ -10,8 +10,9 @@ import {
   updateWordSchema,
   type Word,
 } from "@/lib/schema/words";
+import { sleep } from "@/lib/sleep";
 
-export async function getWord(id: string) {
+async function uncachedGetWord(id: string) {
   try {
     const word = await microcmsClient.get<Word>({
       endpoint: "words",
@@ -25,11 +26,14 @@ export async function getWord(id: string) {
   }
 }
 
-export async function listWord(queries: {
+export const getWord = unstable_cache(uncachedGetWord);
+
+async function uncachedListWord(queries: {
   q?: string;
   offset?: number;
   orders?: string;
 }) {
+  await sleep(2000);
   return microcmsClient.getList<Word>({
     endpoint: "words",
     queries: {
@@ -38,6 +42,8 @@ export async function listWord(queries: {
     },
   });
 }
+
+export const listWord = unstable_cache(uncachedListWord);
 
 export async function createWord(_: unknown, formData: FormData) {
   const submission = parseSubmission(formData);

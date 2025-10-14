@@ -34,6 +34,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const pages = buildPaginationPages(parsedQueryParams, totalCount);
 
+  console.log("home rendered");
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-12">
       <div className="flex justify-between">
