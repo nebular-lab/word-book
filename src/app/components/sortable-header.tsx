@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { useSearchParams } from "next/navigation";
 import { nextSortDirection } from "@/components/data-table/query-param";
 import { cn } from "@/lib/utils";
 
@@ -13,11 +13,12 @@ export function SortableHeader({
   field: string;
   label: string;
 }) {
-  const [q] = useQueryState("q", parseAsString);
-  const [offset] = useQueryState("offset", parseAsInteger);
-  const [currentOrders] = useQueryState("orders", parseAsString);
+  const searchParams = useSearchParams();
+  const q = searchParams.get("q");
+  const offset = searchParams.get("offset");
+  const currentOrders = searchParams.get("orders") ?? undefined;
 
-  const nextDirection = nextSortDirection(currentOrders ?? undefined, field);
+  const nextDirection = nextSortDirection(currentOrders, field);
   const nextOrdersValue = nextDirection === "asc" ? field : `-${field}`;
 
   const descendingValue = `-${field}`;
@@ -28,15 +29,15 @@ export function SortableHeader({
     ? "border-primary bg-primary/10 text-primary"
     : "border-border/60 text-muted-foreground";
 
-  const searchParams = new URLSearchParams();
+  const nextParams = new URLSearchParams();
   if (q) {
-    searchParams.set("q", q);
+    nextParams.set("q", q);
   }
   if (offset) {
-    searchParams.set("offset", String(offset));
+    nextParams.set("offset", offset);
   }
-  searchParams.set("orders", nextOrdersValue);
-  const search = searchParams.toString();
+  nextParams.set("orders", nextOrdersValue);
+  const search = nextParams.toString();
 
   return (
     <Link

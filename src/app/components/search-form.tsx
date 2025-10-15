@@ -1,14 +1,38 @@
 "use client";
 
-import { parseAsString, useQueryState } from "nuqs";
-
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useState } from "react";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Input } from "@/components/ui/input";
 
 export function SearchForm() {
-  const [queryValue, setQueryValue] = useQueryState(
-    "q",
-    parseAsString.withOptions({ shallow: false }),
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [queryValue, setQueryValue] = useState(
+    () => searchParams.get("q") ?? "",
+  );
+
+  const handleChange = useCallback(
+    (value: string) => {
+      setQueryValue(value);
+
+      const nextParams = new URLSearchParams(searchParams.toString());
+      if (value) {
+        nextParams.set("q", value);
+      } else {
+        nextParams.delete("q");
+      }
+
+      const query = nextParams.toString();
+      const currentQuery = searchParams.toString();
+      if (query === currentQuery) {
+        return;
+      }
+      const target = query ? `${pathname}?${query}` : pathname;
+      router.replace(target);
+    },
+    [pathname, router, searchParams],
   );
 
   return (
@@ -20,8 +44,8 @@ export function SearchForm() {
           placeholder="Search..."
           className="w-full"
           autoComplete="off"
-          value={queryValue ?? ""}
-          onChange={(event) => setQueryValue(event.target.value)}
+          value={queryValue}
+          onChange={(event) => handleChange(event.target.value)}
         />
       </ButtonGroup>
     </div>
