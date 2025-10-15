@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getWord } from "@/api/words";
-import { BackToHomeButton } from "./components/back-to-home-button";
+import { BackToHomeButton } from "../../components/back-to-home-button";
 import { EditWordForm } from "./components/form";
 
 export async function generateMetadata({

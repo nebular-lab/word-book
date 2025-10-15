@@ -1,25 +1,17 @@
 import { listWord } from "@/api/words";
-import { WordsTable } from "@/app/components/words-table";
+import { WordsTable } from "@/app/(home)/components/words-table";
 import { PaginationController } from "@/components/data-table/pagination-controller";
 import { PaginationRange } from "@/components/data-table/pagination-range";
 import { buildPaginationPages } from "@/components/data-table/query-builders";
-import { parseQueryParams } from "@/components/data-table/query-param";
+import type { QueryParams } from "@/components/data-table/query-param";
 import { getVisibleRange } from "@/lib/pagination";
-import { WORD_ORDER_FIELDS } from "@/lib/word-order-fields";
 
 type Props = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  queryParams: QueryParams;
 };
 
-export const WordsTableContainer = async ({ searchParams }: Props) => {
-  const resolvedSearchParams = await searchParams;
-
-  const parsedQueryParams = parseQueryParams(
-    resolvedSearchParams,
-    WORD_ORDER_FIELDS,
-  );
-
-  const { q, orders, offset } = parsedQueryParams;
+export const WordsTableContainer = async ({ queryParams }: Props) => {
+  const { q, orders, offset } = queryParams;
 
   const { contents, totalCount } = await listWord({
     q,
@@ -33,27 +25,33 @@ export const WordsTableContainer = async ({ searchParams }: Props) => {
     length: contents.length,
   });
 
-  const pages = buildPaginationPages(parsedQueryParams, totalCount);
+  const pages = buildPaginationPages(queryParams, totalCount);
+
+  if (totalCount === 0) {
+    return <p className="text-center pt-4">データが見つかりませんでした。</p>;
+  }
 
   return (
     <>
-      <div className="flex items-center justify-end space-x-4">
+      <div className="flex items-center justify-between">
         <PaginationRange
           firstItemIndex={firstItemIndex}
           lastItemIndex={lastItemIndex}
           totalCount={totalCount}
         />
         <PaginationController pages={pages} />
+        <div className="w-60" />
       </div>
       <WordsTable data={contents} />
 
-      <div className="flex items-center justify-end space-x-4">
+      <div className="flex items-center justify-between">
         <PaginationRange
           firstItemIndex={firstItemIndex}
           lastItemIndex={lastItemIndex}
           totalCount={totalCount}
         />
         <PaginationController pages={pages} />
+        <div className="w-60" />
       </div>
     </>
   );

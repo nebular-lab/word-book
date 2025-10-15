@@ -13,6 +13,7 @@ import {
 import { sleep } from "@/lib/sleep";
 
 async function uncachedGetWord(id: string) {
+  await sleep(2000);
   try {
     const word = await microcmsClient.get<Word>({
       endpoint: "words",
@@ -58,6 +59,7 @@ export async function createWord(_: unknown, formData: FormData) {
   }
 
   try {
+    await sleep(2000);
     await microcmsClient.create({
       endpoint: "words",
       content: result.data,
@@ -86,6 +88,7 @@ export async function updateWord(_: unknown, formData: FormData) {
   }
 
   try {
+    await sleep(2000);
     await microcmsClient.update({
       endpoint: "words",
       contentId: result.data.id,
@@ -106,6 +109,7 @@ export async function updateWord(_: unknown, formData: FormData) {
 
 export const deleteWord = async (id: string) => {
   try {
+    await sleep(2000);
     await microcmsClient.delete({
       endpoint: "words",
       contentId: id,

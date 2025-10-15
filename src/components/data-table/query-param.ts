@@ -1,4 +1,4 @@
-export type ParsedQueryParams = {
+export type QueryParams = {
   q?: string;
   orders?: string;
   offset?: number;
@@ -7,7 +7,7 @@ export type ParsedQueryParams = {
 export function parseQueryParams(
   rawParams: Record<string, string | string[] | undefined>,
   allowedOrderFields: readonly string[],
-): ParsedQueryParams {
+): QueryParams {
   const toOptionalString = (value: string | string[] | undefined) => {
     if (Array.isArray(value)) {
       return value[0] ?? undefined;

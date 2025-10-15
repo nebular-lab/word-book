@@ -10,7 +10,7 @@ type PaginationControllerProps = {
 };
 
 export function PaginationController({ pages }: PaginationControllerProps) {
-  if (pages.length === 0) {
+  if (pages.length === 1) {
     return null;
   }
 
