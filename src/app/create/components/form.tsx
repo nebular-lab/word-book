@@ -5,8 +5,20 @@ import Form from "next/form";
 import { useActionState } from "react";
 import { createWord } from "@/api/words"; // Point: サーバーアクション
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { createWordSchema } from "@/lib/schema/words";
@@ -17,7 +29,8 @@ export function CreateWordForm() {
   //   isPending サーバーアクションが実行中かどうか。
   const [lastResult, action, isPending] = useActionState(createWord, null);
 
-  // Point: ConformライブラリのuseFormを使うことで、サーバーアクションの結果をフォームに反映するのが簡単になる。
+  // Point: ConformライブラリのuseFormを使うことで、サーバーアクションのバリデーション結果を
+  // フォームに反映することができる。
   // react-hook-formにはこのような機能はない。
   const { form, fields } = useForm({
     lastResult,
@@ -33,6 +46,7 @@ export function CreateWordForm() {
   ];
 
   return (
+    // actionを指定する
     <Form {...form.props} action={action}>
       <Card>
         <CardHeader>
@@ -44,7 +58,11 @@ export function CreateWordForm() {
               {textFields.map(({ field, label }) => (
                 <Field key={field.name}>
                   <FieldLabel htmlFor={field.id}>{label}</FieldLabel>
-                  <Input id={field.id} name={field.name} defaultValue={field.defaultValue} />
+                  <Input
+                    id={field.id}
+                    name={field.name}
+                    defaultValue={field.defaultValue}
+                  />
                   <FieldError>{field.errors?.at(0)}</FieldError>
                 </Field>
               ))}
