@@ -1,8 +1,6 @@
 "use server";
 
-import { parseSubmission, report } from "@conform-to/react/future";
-import { revalidatePath, unstable_cache } from "next/cache";
-import { redirect } from "next/navigation";
+
 import { microcmsClient } from "@/lib/microcms";
 import { PAGE_SIZE } from "@/lib/pagination";
 import {
@@ -29,12 +27,14 @@ async function uncachedGetWord(id: string) {
 
 export const getWord = unstable_cache(uncachedGetWord);
 
+// src/api/words.ts
+
+
 async function uncachedListWord(queries: {
   q?: string;
   offset?: number;
   orders?: string;
 }) {
-  await sleep(2000);
   return microcmsClient.getList<Word>({
     endpoint: "words",
     queries: {
@@ -44,11 +44,19 @@ async function uncachedListWord(queries: {
   });
 }
 
+// Point: fetchAPIを使わない場合は、unstable_cache でキャッシュを制御する。
+// uncachedListWordの引数がキャッシュキーとなる。
+// Memo: 将来的に、"use cache" ディレクティブに置き換えられる予定。
 export const listWord = unstable_cache(uncachedListWord);
 
-export async function createWord(_: unknown, formData: FormData) {
-  const submission = parseSubmission(formData);
+import { parseSubmission, report } from "@conform-to/react/future";
+import {revalidatePath, unstable_cache } from "next/cache";
+import { redirect } from "next/navigation";
 
+export async function createWord(_: unknown, formData: FormData) {
+
+  // フォームデータをバリデーションして、エラーであればエラー内容をreturnする。
+  const submission = parseSubmission(formData);
   const result = createWordSchema.safeParse(submission.payload);
   if (!result.success) {
     return report(submission, {
@@ -59,21 +67,28 @@ export async function createWord(_: unknown, formData: FormData) {
   }
 
   try {
-    await sleep(2000);
     await microcmsClient.create({
       endpoint: "words",
       content: result.data,
     });
   } catch {
+    // Point: エラーをthrowせずに、エラー内容をreturnする。
+    // サーバーアクション内でthrowされると、ErrorBoundaryが表示されてしまう。
+    // フォームを表示したままエラーメッセージを表示するためには、エラー内容を戻り値として返す必要がある。
     return report(submission, {
       error: {
         formErrors: ["Failed to update word. Please try again."],
       },
     });
   }
+  
+  // Point: 一覧ページのキャッシュを削除する。
   revalidatePath("/");
+
+  // 一覧ページにリダイレクト
   redirect("/");
 }
+
 
 export async function updateWord(_: unknown, formData: FormData) {
   const submission = parseSubmission(formData);
