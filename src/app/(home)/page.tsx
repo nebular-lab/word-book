@@ -3,7 +3,7 @@ import { SearchForm } from "@/app/(home)/components/search-form";
 import { PageCenterSpinner } from "@/components/page-center-spinner";
 import { H1 } from "@/components/typography/h1";
 import { queryParamsCache } from "@/lib/query-params-cache";
-import { AddButton } from "./components/add-button";
+import { ToCreateLinkButton } from "./components/to-create-link-button";
 import { WordsTableContainer } from "./components/words-table-container";
 
 export default async function Page({ searchParams }: PageProps<"/">) {
@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
         <H1>英単語帳一覧</H1>
         <div className="flex gap-4">
           <SearchForm />
-          <AddButton />
+          <ToCreateLinkButton />
         </div>
       </div>
 
