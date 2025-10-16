@@ -1,6 +1,8 @@
 "use server";
 
-
+import { parseSubmission, report } from "@conform-to/react/future";
+import { revalidatePath, unstable_cache } from "next/cache";
+import { redirect } from "next/navigation";
 import { microcmsClient } from "@/lib/microcms";
 import { PAGE_SIZE } from "@/lib/pagination";
 import {
@@ -29,7 +31,6 @@ export const getWord = unstable_cache(uncachedGetWord);
 
 // src/api/words.ts
 
-
 async function uncachedListWord(queries: {
   q?: string;
   offset?: number;
@@ -49,12 +50,7 @@ async function uncachedListWord(queries: {
 // Memo: 将来的に、"use cache" ディレクティブに置き換えられる予定。
 export const listWord = unstable_cache(uncachedListWord);
 
-import { parseSubmission, report } from "@conform-to/react/future";
-import {revalidatePath, unstable_cache } from "next/cache";
-import { redirect } from "next/navigation";
-
 export async function createWord(_: unknown, formData: FormData) {
-
   // フォームデータをバリデーションして、エラーであればエラー内容をreturnする。
   const submission = parseSubmission(formData);
   const result = createWordSchema.safeParse(submission.payload);
@@ -65,30 +61,41 @@ export async function createWord(_: unknown, formData: FormData) {
       },
     });
   }
-
   try {
     await microcmsClient.create({
       endpoint: "words",
       content: result.data,
     });
-  } catch {
+  } catch (error) {
     // Point: エラーをthrowせずに、エラー内容をreturnする。
     // サーバーアクション内でthrowされると、ErrorBoundaryが表示されてしまう。
     // フォームを表示したままエラーメッセージを表示するためには、エラー内容を戻り値として返す必要がある。
+    if (
+      error instanceof Error &&
+      error.message.includes("Please input unique value on 'title' field.")
+    ) {
+      return report(submission, {
+        error: {
+          // Point: "title"のバリデーションエラーとしてフロントに返すことができる。
+          fieldErrors: { title: ["すでに同じ英語が登録されています。"] },
+        },
+      });
+    }
     return report(submission, {
       error: {
-        formErrors: ["Failed to update word. Please try again."],
+        formErrors: [
+          "予期せぬ理由で作成に失敗しました。もう一度お試しください。",
+        ],
       },
     });
   }
-  
+
   // Point: 一覧ページのキャッシュを削除する。
   revalidatePath("/");
 
   // 一覧ページにリダイレクト
   redirect("/");
 }
-
 
 export async function updateWord(_: unknown, formData: FormData) {
   const submission = parseSubmission(formData);
