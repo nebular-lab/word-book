@@ -23,7 +23,9 @@ style: |
 
 - データの更新は Server Action を使う
 
-基本的には、TanStack Query や SWR といったサーバー状態管理のためのライブラリや、tRPC といったサーバーの関数の実行のためのライブラリは不要
+TanStack Query や SWR を使わなくてもキャッシュ管理可能
+tRPC を使わなくてもサーバーの関数の実行が可能
+
 
 ---
 

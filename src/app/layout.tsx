@@ -29,10 +29,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} h-screen antialiased`}
       >
-        <NavigationHistoryProvider>
+        {/* <NavigationHistoryProvider> */}
           {children}
           <Toaster position="top-right" />
-        </NavigationHistoryProvider>
+        {/* </NavigationHistoryProvider> */}
       </body>
     </html>
   );

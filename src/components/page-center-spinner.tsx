@@ -5,7 +5,7 @@ type FullPageSpinnerProps = {
   className?: string;
 };
 
-function FullPageSpinner({ className }: FullPageSpinnerProps) {
+export function PageCenterSpinner({ className }: FullPageSpinnerProps) {
   return (
     <div
       className={cn(
@@ -18,4 +18,4 @@ function FullPageSpinner({ className }: FullPageSpinnerProps) {
   );
 }
 
-export { FullPageSpinner };
+

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { ButtonGroup } from "@/components/ui/button-group";
 import { Input } from "@/components/ui/input";
 
 export function SearchForm() {
@@ -22,18 +21,14 @@ export function SearchForm() {
   };
 
   return (
-    <div className="flex gap-2">
-      <ButtonGroup>
-        <Input
-          type="text"
-          name="q"
-          placeholder="Search..."
-          className="w-full"
-          autoComplete="off"
-          defaultValue={searchParams.get("q") ?? ""}
-          onChange={(event) => handleChange(event.target.value)}
-        />
-      </ButtonGroup>
-    </div>
+    <Input
+      type="text"
+      name="q"
+      placeholder="Search..."
+      className="w-full"
+      autoComplete="off"
+      defaultValue={searchParams.get("q") ?? ""}
+      onChange={(event) => handleChange(event.target.value)}
+    />
   );
 }

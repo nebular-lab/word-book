@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { SearchForm } from "@/app/(home)/components/search-form";
 import { parseQueryParams } from "@/components/data-table/query-param";
-import { FullPageSpinner } from "@/components/full-page-spinner";
+import { PageCenterSpinner } from "@/components/page-center-spinner";
 import { H1 } from "@/components/typography/h1";
 import { WORD_ORDER_FIELDS } from "@/lib/word-order-fields";
 import { AddButton } from "./components/add-button";
@@ -27,7 +27,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       </div>
 
-      <Suspense key={`${q}${orders}${offset}`} fallback={<FullPageSpinner />}>
+      <Suspense key={`${q}${orders}${offset}`} fallback={<PageCenterSpinner />}>
         <WordsTableContainer queryParams={parsedQueryParams} />
       </Suspense>
     </main>

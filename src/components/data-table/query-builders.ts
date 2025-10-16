@@ -1,6 +1,6 @@
 import { PAGE_SIZE } from "@/lib/pagination";
 import "server-only";
-import type { ParsedQueryParams } from "./query-param";
+import type { QueryParams } from "./query-param";
 
 export type PaginationPage =
   | {
@@ -17,7 +17,7 @@ export type PaginationPage =
     };
 
 export function buildPaginationPages(
-  parsedQueryParams: ParsedQueryParams,
+  parsedQueryParams: QueryParams,
   totalCount: number,
 ) {
   const { offset: currentOffset, q, orders } = parsedQueryParams;
