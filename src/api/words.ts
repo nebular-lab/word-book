@@ -1,7 +1,7 @@
 "use server";
 
 import { parseSubmission, report } from "@conform-to/react/future";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
 import { microcmsClient } from "@/lib/microcms";
 import { PAGE_SIZE } from "@/lib/pagination";
@@ -12,8 +12,8 @@ import {
 } from "@/lib/schema/words";
 import { sleep } from "@/lib/sleep";
 
-async function getWord(id: string) {
-  await sleep(2000);
+export async function getWord(id: string) {
+  // await sleep(2000);
   try {
     const word = await microcmsClient.get<Word>({
       endpoint: "words",
@@ -32,23 +32,25 @@ async function getWord(id: string) {
 }
 
 // src/api/words.ts
-export async function listWord(queries: {
+
+export async function uncachedListWord(queries: {
   q?: string;
   offset?: number;
   orders?: string;
 }) {
+  await sleep(2000);
   return microcmsClient.getList<Word>({
     endpoint: "words",
     queries: {
       limit: PAGE_SIZE,
       ...queries,
     },
-    customRequestInit: {
-      // Point: fetchAPIのキャッシュオプションで、キャッシュするように指定する
-      cache: "force-cache",
-    },
   });
 }
+
+// Point: fetchAPIを使わない場合は、unstable_cacheを使ってキャッシュする。
+// Memo: 将来的に、"use cache"ディレクティブに置き換えられる予定。
+export const listWord = unstable_cache(uncachedListWord);
 
 export async function createWord(_: unknown, formData: FormData) {
   // フォームデータをバリデーションして、エラーであればエラー内容をreturnする。

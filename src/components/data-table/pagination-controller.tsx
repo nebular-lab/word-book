@@ -40,6 +40,7 @@ export function PaginationController({ pages }: PaginationControllerProps) {
                 pathname: "/",
                 query: entry.params,
               }}
+              prefetch
             >
               {entry.label}
             </Link>

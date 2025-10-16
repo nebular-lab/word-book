@@ -49,6 +49,7 @@ export function SortableHeader({
           : "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
       )}
       aria-pressed={isActive}
+      prefetch
     >
       <span>{label}</span>
       <span
