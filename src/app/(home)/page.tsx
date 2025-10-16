@@ -1,21 +1,13 @@
 import { Suspense } from "react";
 import { SearchForm } from "@/app/(home)/components/search-form";
-import { parseQueryParams } from "@/components/data-table/query-param";
 import { PageCenterSpinner } from "@/components/page-center-spinner";
 import { H1 } from "@/components/typography/h1";
-import { WORD_ORDER_FIELDS } from "@/lib/word-order-fields";
+import { queryParamsCache } from "@/lib/query-params-cache";
 import { AddButton } from "./components/add-button";
 import { WordsTableContainer } from "./components/words-table-container";
 
-export default async function Home({ searchParams }: PageProps<"/">) {
-  const resolvedSearchParams = await searchParams;
-
-  const parsedQueryParams = parseQueryParams(
-    resolvedSearchParams,
-    WORD_ORDER_FIELDS,
-  );
-
-  const { q, orders, offset } = parsedQueryParams;
+export default async function Page({ searchParams }: PageProps<"/">) {
+  const { q, orders, offset } = await queryParamsCache.parse(searchParams);
 
   return (
     <main className="mx-auto flex h-full w-full max-w-5xl flex-col gap-6 px-6 py-12">
@@ -28,7 +20,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       </div>
 
       <Suspense key={`${q}${orders}${offset}`} fallback={<PageCenterSpinner />}>
-        <WordsTableContainer queryParams={parsedQueryParams} />
+        <WordsTableContainer />
       </Suspense>
     </main>
   );
